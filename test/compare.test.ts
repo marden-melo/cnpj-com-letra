@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { compare, fields, findId, flipped } from '../src/compare.ts'
+
+const D = '11222333000181'
+const L = '12ABC34501DE35'
+const state = (control: unknown, reply: unknown) => compare(control, D, reply, L).state
+
+test('recognizes the CNPJ with punctuation, as a number and in lower case', () => {
+  assert.equal(state({ a: { cnpj: D } }, { a: { cnpj: '12.ABC.345/01DE-35' } }), 'kept')
+  assert.equal(state({ cnpj: Number(D) }, { cnpj: L }), 'kept')
+  assert.equal(state({ cnpj: D }, { cnpj: '12abc34501de35' }), 'kept')
+})
+
+test('tells lost letters from other changes', () => {
+  assert.equal(state({ cnpj: D }, { cnpj: '123450135' }), 'lost')
+  assert.equal(state({ cnpj: D }, { cnpj: 12 }), 'lost')
+  assert.equal(state({ cnpj: D }, { cnpj: null }), 'changed')
+  assert.equal(state({ cnpj: D }, { cnpj: '12ABC34501DE' }), 'changed')
+  assert.equal(state({ cnpj: D }, {}), 'missing')
+})
+
+test('says nothing when the numeric CNPJ is not shown either', () => {
+  assert.equal(state({ id: 1 }, { id: 2, cnpj: '123450135' }), 'unseen')
+  assert.equal(state({ cnpj: '11.***.***/0001-81' }, { cnpj: '12.***.***/01DE-35' }), 'unseen')
+  assert.equal(state(undefined, undefined), 'unseen')
+})
+
+test('an echo in one place does not hide the loss in another', () => {
+  const trace = compare({ sent: D, saved: D }, D, { sent: L, saved: '123450135' }, L)
+  assert.deepEqual(trace, { state: 'lost', path: 'saved', got: '123450135' })
+})
+
+test('in a list, looks at every item and does not accuse the neighbours', () => {
+  const list = [{ cnpj: '99888777000166' }, { cnpj: D }]
+  assert.equal(state(list, [...list, { cnpj: L }]), 'kept')
+  assert.equal(state(list, [...list, { cnpj: '123450135' }]), 'lost')
+  assert.equal(state(list, list), 'missing')
+})
+
+test('a message that quotes the CNPJ is not the field', () => {
+  assert.equal(state({ cnpj: D }, { message: `CNPJ ${L} inválido` }), 'missing')
+})
+
+test('sees a success field that turned false', () => {
+  assert.equal(flipped({ success: true }, { success: false }), 'success')
+  assert.equal(flipped({ success: true }, { success: true, active: false }), undefined)
+  assert.equal(flipped({ ok: false }, { ok: false }), undefined)
+})
+
+test('finds the id of the new record', () => {
+  assert.equal(findId({ id: 7 }), '7')
+  assert.equal(findId({ data: { id: 'a1' } }), 'a1')
+  assert.equal(findId({ owner: { plan: { id: 3 } } }), undefined)
+  assert.equal(findId({ id: 7, cliente: { numero: 9 } }, 'cliente.numero'), '9')
+  assert.equal(findId({ id: 7 }, 'outro'), undefined)
+})
+
+test('reads very deep JSON without breaking', () => {
+  const deep = JSON.parse('['.repeat(5000) + '1' + ']'.repeat(5000)) as unknown
+  assert.equal(fields(deep).length, 1)
+})

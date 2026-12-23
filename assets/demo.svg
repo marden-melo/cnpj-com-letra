@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 664 372" width="664" height="372" role="img" aria-label="Resultado da ferramenta no terminal" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e6edf3">
+<rect width="100%" height="100%" rx="10" fill="#0d1117"/>
+<text x="24.0" y="60" textLength="446.8" xml:space="preserve">$ npx cnpj-com-letra http://localhost:3000/clientes …</text>
+<text x="40.9" y="104" fill="#79c0ff" textLength="33.7" xml:space="preserve">POST</text>
+<text x="83.0" y="104" textLength="252.9" xml:space="preserve">http://localhost:3000/clientes</text>
+<text x="184.2" y="148" font-weight="700" textLength="84.3" xml:space="preserve">Só números</text>
+<text x="386.5" y="148" font-weight="700" textLength="84.3" xml:space="preserve">Com letras</text>
+<text x="40.9" y="170" textLength="362.5" xml:space="preserve">Enviado          38546723000163          15</text>
+<text x="403.3" y="170" fill="#79c0ff" textLength="50.6" xml:space="preserve">KZQLOY</text>
+<text x="453.9" y="170" textLength="16.9" xml:space="preserve">70</text>
+<text x="470.8" y="170" fill="#79c0ff" textLength="16.9" xml:space="preserve">AZ</text>
+<text x="487.6" y="170" textLength="16.9" xml:space="preserve">93</text>
+<text x="40.9" y="192" textLength="67.4" xml:space="preserve">Resposta</text>
+<text x="184.2" y="192" fill="#7ee787" textLength="101.2" xml:space="preserve">aceito (201)</text>
+<text x="386.5" y="192" fill="#7ee787" textLength="101.2" xml:space="preserve">aceito (201)</text>
+<text x="40.9" y="214" textLength="126.4" xml:space="preserve">Depois de salvo</text>
+<text x="184.2" y="214" fill="#7ee787" textLength="118.0" xml:space="preserve">voltou inteiro</text>
+<text x="386.5" y="214" fill="#ff7b72" textLength="50.6" xml:space="preserve">157093</text>
+<text x="40.9" y="258" fill="#ff7b72" textLength="50.6" xml:space="preserve">FALHOU</text>
+<text x="108.3" y="258" textLength="387.8" xml:space="preserve">As letras sumiram no caminho, sem nenhum erro.</text>
+<text x="40.9" y="280" fill="#8b949e" textLength="33.7" xml:space="preserve">Onde</text>
+<text x="184.2" y="280" textLength="227.6" xml:space="preserve">depois de salvo, campo cnpj</text>
+<text x="40.9" y="302" fill="#8b949e" textLength="109.6" xml:space="preserve">Como corrigir</text>
+<text x="184.2" y="302" textLength="438.4" xml:space="preserve">Procure uma limpeza que apaga tudo que não é número,</text>
+<text x="184.2" y="324" textLength="202.3" xml:space="preserve">como replace(/\D/g, '').</text>
+<text x="184.2" y="346" textLength="455.2" xml:space="preserve">Troque por replace(/[^0-9A-Za-z]/g, '').toUpperCase().</text>
+</svg>

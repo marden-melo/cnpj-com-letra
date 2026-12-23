@@ -1,0 +1,50 @@
+{
+  "name": "cnpj-com-letra",
+  "version": "0.1.0",
+  "description": "Descubra se o seu sistema aceita o CNPJ com letras, testando o sistema funcionando.",
+  "keywords": [
+    "cnpj",
+    "cnpj-alfanumerico",
+    "receita-federal",
+    "brasil",
+    "testing",
+    "api",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Marden Melo (https://github.com/marden-melo)",
+  "homepage": "https://github.com/marden-melo/cnpj-com-letra#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marden-melo/cnpj-com-letra.git"
+  },
+  "bugs": "https://github.com/marden-melo/cnpj-com-letra/issues",
+  "type": "module",
+  "bin": {
+    "cnpj-com-letra": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --test --test-timeout=30000 \"test/*.test.ts\"",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run test",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
