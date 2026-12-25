@@ -13,7 +13,11 @@ export interface Call {
   body: Record<string, string>
 }
 /** With `die`, the system ends without an answer. With `last`, it ends after a 201. */
-export type Answer = [status: number | 'die' | 'last', body?: unknown, headers?: Record<string, string>]
+export type Answer = [
+  status: number | 'die' | 'last',
+  body?: unknown,
+  headers?: Record<string, string>,
+]
 
 /** A fake system on this computer. It closes when the test ends. */
 export async function system(t: TestContext, reply: (call: Call, count: number) => Answer) {

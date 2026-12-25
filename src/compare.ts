@@ -5,6 +5,8 @@ export type Trace =
   | { state: 'kept'; path: string; got: string }
   /** It came back without its letters, or cut at the first one. */
   | { state: 'lost'; path: string; got: string }
+  /** It came back whole, but in lower case. Receita Federal only uses capital letters. */
+  | { state: 'lowered'; path: string; got: string }
   /** Something else came back in its place. */
   | { state: 'changed'; path: string; got: string }
   /** The field that shows the CNPJ is not there. */
@@ -36,7 +38,7 @@ export function fields(json: unknown): Field[] {
   return found.reverse()
 }
 
-const same = (value: Field['value'], cnpj: string) => bare(String(value)).toUpperCase() === cnpj
+const same = (value: Field['value'], cnpj: string) => bare(String(value)) === cnpj
 
 /** The numeric CNPJ shows which field to look at. The one with letters has to be there too. */
 export function compare(control: unknown, digits: string, reply: unknown, letters: string): Trace {
@@ -55,6 +57,8 @@ export function compare(control: unknown, digits: string, reply: unknown, letter
   }
   const path = places[bad]!
   const list = inPlace[bad]!
+  const lowered = list.find(({ value }) => same(String(value).toUpperCase(), letters))
+  if (lowered) return { state: 'lowered', path, got: String(lowered.value) }
   const left = letters.replace(/\D/g, '')
   // As a number, it also loses the zeros at the start.
   const cut = [left, left.replace(/^0+/, ''), /^\d+/.exec(letters)?.[0]]

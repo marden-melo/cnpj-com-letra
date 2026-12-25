@@ -70,6 +70,13 @@ test('the damage in storage wins over a good echo', async (t) => {
   assert.equal(result.stored?.state, 'lost')
 })
 
+test('letters kept in lower case do not pass', async (t) => {
+  const { url, calls } = await store(t, (cnpj) => cnpj.toLowerCase())
+  const result = await check(options(url, { read: `${url}/{{id}}` }))
+  assert.deepEqual([result.verdict, result.code], ['fail', 'lower_case'])
+  assert.equal(calls.length, 4)
+})
+
 test('a value cut or turned into null is a change', async (t) => {
   for (const keep of [(c: string) => c.slice(0, 12), (c: string) => (hasLetter(c) ? null : c)]) {
     const { url } = await store(t, (cnpj) => (hasLetter(cnpj) ? keep(cnpj) : cnpj))
