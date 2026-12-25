@@ -57,6 +57,12 @@ test('sees a success field that turned false', () => {
   assert.equal(flipped({ success: true }, { success: false }), 'success')
   assert.equal(flipped({ success: true }, { success: true, active: false }), undefined)
   assert.equal(flipped({ ok: false }, { ok: false }), undefined)
+  assert.equal(flipped({ status: 'ok' }, { status: 'erro' }), 'status')
+  assert.equal(flipped({ status: 'ok' }, { status: 'pendente' }), undefined)
+  assert.equal(flipped({ status: 'erro' }, { status: 'erro' }), undefined)
+  assert.equal(flipped({ id: 1 }, { errors: [{ field: 'cnpj' }] }), 'errors[].field')
+  assert.equal(flipped({ erro: null }, { erro: 'CNPJ inválido' }), 'erro')
+  assert.equal(flipped({ error: 'x' }, { error: 'y' }), undefined)
 })
 
 test('finds the id of the new record', () => {
