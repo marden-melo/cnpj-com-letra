@@ -20,6 +20,7 @@ npx cnpj-com-letra http://localhost:3000/customers \
 
 - `{{unico}}` is a different text at each request, for fields that cannot repeat.
 - `--ler` reads the record again, to prove what was saved. `{{id}}` is the id of the new record.
+- The answers may be JSON, HTML, XML or plain text. The id is only found in JSON, so use `{{cnpj}}` in `--ler` with the others.
 - `--digitos` also sends CNPJs with a wrong check digit.
 - `--json` prints the result with field names in English.
 - Exit codes: `0` passed, `1` failed, `2` could not tell or wrong command.

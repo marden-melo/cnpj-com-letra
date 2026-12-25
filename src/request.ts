@@ -23,6 +23,8 @@ export interface Reply {
   /** Nothing is listening at the address any more. */
   down?: boolean
   json?: unknown
+  /** The answer when it is not JSON, such as a page. */
+  page?: string
   /** What the system said, short and safe to print. */
   message: string
 }
@@ -105,7 +107,13 @@ export async function send(request: Request, cnpj: string, id = ''): Promise<Rep
     })
     const text = await read(response)
     const json = parse(text)
-    return { status: response.status, json, message: safe(explain(json, text), request.headers) }
+    const page = json === undefined ? { page: text } : {}
+    return {
+      status: response.status,
+      json,
+      ...page,
+      message: safe(explain(json, text), request.headers),
+    }
   } catch (error) {
     const { code } = (error as { cause?: { code?: string } }).cause ?? {}
     return { status: 0, problem: reason(error), down: code === 'ECONNREFUSED', message: '' }

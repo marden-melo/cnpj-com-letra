@@ -1,5 +1,6 @@
 import { broken, withDigits, withLetters } from './cnpj.ts'
 import { compare, findId, flipped, type Trace } from './compare.ts'
+import { comparePages } from './page.ts'
 import { send, target, verify, type Reply, type Request } from './request.ts'
 
 export type Verdict = 'pass' | 'fail' | 'unsure'
@@ -129,7 +130,7 @@ function judge(numbers: Walk, letters: Walk): Judged {
     const crashed = sent.status === 0 || sent.status >= 500
     return { verdict: 'fail', code: crashed ? 'crashed' : 'refused', letters }
   }
-  const answer = compare(numbers.sent.json, numbers.cnpj, sent.json, letters.cnpj)
+  const answer = trace(numbers.sent, numbers.cnpj, sent, letters.cnpj)
   const base = { letters, answer }
   if (!numbers.read) {
     if (answer.state === 'unseen') return { ...base, verdict: 'unsure', code: 'accepted_unseen' }
@@ -141,7 +142,7 @@ function judge(numbers: Walk, letters: Walk): Judged {
     const code = crashed ? 'crashed' : 'not_found'
     return { ...base, verdict: 'fail', code }
   }
-  const stored = compare(numbers.read.json, numbers.cnpj, read.json, letters.cnpj)
+  const stored = trace(numbers.read, numbers.cnpj, read, letters.cnpj)
   const both = { ...base, stored }
   if (answer.state !== 'unseen' && answer.state !== 'kept') {
     return { ...both, ...verdictOf(answer, 'echoed') }
@@ -150,9 +151,14 @@ function judge(numbers: Walk, letters: Walk): Judged {
   return { ...both, ...verdictOf(stored, 'saved') }
 }
 
-function verdictOf(trace: Trace, good: Code): { verdict: Verdict; code: Code } {
-  if (trace.state === 'kept') return { verdict: 'pass', code: good }
-  if (trace.state === 'lost') return { verdict: 'fail', code: 'lost_letters' }
-  if (trace.state === 'lowered') return { verdict: 'fail', code: 'lower_case' }
-  return { verdict: 'fail', code: trace.state === 'missing' ? 'missing' : 'changed' }
+const trace = (control: Reply, digits: string, reply: Reply, letters: string): Trace =>
+  control.page && reply.page
+    ? comparePages(control.page, digits, reply.page, letters)
+    : compare(control.json, digits, reply.json, letters)
+
+function verdictOf(seen: Trace, good: Code): { verdict: Verdict; code: Code } {
+  if (seen.state === 'kept') return { verdict: 'pass', code: good }
+  if (seen.state === 'lost') return { verdict: 'fail', code: 'lost_letters' }
+  if (seen.state === 'lowered') return { verdict: 'fail', code: 'lower_case' }
+  return { verdict: 'fail', code: seen.state === 'missing' ? 'missing' : 'changed' }
 }
