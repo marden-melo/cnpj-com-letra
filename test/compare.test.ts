@@ -6,10 +6,14 @@ const D = '11222333000181'
 const L = '12ABC34501DE35'
 const state = (control: unknown, reply: unknown) => compare(control, D, reply, L).state
 
-test('recognizes the CNPJ with punctuation, as a number and in lower case', () => {
+test('recognizes the CNPJ with punctuation and as a number', () => {
   assert.equal(state({ a: { cnpj: D } }, { a: { cnpj: '12.ABC.345/01DE-35' } }), 'kept')
   assert.equal(state({ cnpj: Number(D) }, { cnpj: L }), 'kept')
-  assert.equal(state({ cnpj: D }, { cnpj: '12abc34501de35' }), 'kept')
+})
+
+test('lower case is not the CNPJ that was sent', () => {
+  assert.equal(state({ cnpj: D }, { cnpj: '12abc34501de35' }), 'lowered')
+  assert.equal(state({ cnpj: D }, { cnpj: '12.Abc.345/01de-35' }), 'lowered')
 })
 
 test('tells lost letters from other changes', () => {
