@@ -12,7 +12,8 @@ export interface Call {
   /** The body, when it is JSON. */
   body: Record<string, string>
 }
-export type Answer = [status: number, body?: unknown, headers?: Record<string, string>]
+/** With `die`, the system ends without an answer. With `last`, it ends after a 201. */
+export type Answer = [status: number | 'die' | 'last', body?: unknown, headers?: Record<string, string>]
 
 /** A fake system on this computer. It closes when the test ends. */
 export async function system(t: TestContext, reply: (call: Call, count: number) => Answer) {
@@ -35,7 +36,11 @@ export async function system(t: TestContext, reply: (call: Call, count: number) 
         body,
       }
       calls.push(call)
-      const [status, answer, headers = {}] = reply(call, calls.length)
+      const [what, answer, headers = {}] = reply(call, calls.length)
+      if (what === 'die' || what === 'last') server.close()
+      if (what === 'die') return void server.closeAllConnections()
+      const status = what === 'last' ? 201 : what
+      if (what === 'last') response.setHeader('connection', 'close')
       if (status === 0) return void request.socket.destroy()
       response.writeHead(status, { 'content-type': 'application/json', ...headers })
       response.end(typeof answer === 'string' ? answer : JSON.stringify(answer ?? {}))
