@@ -53,7 +53,7 @@ A causa fica dentro do seu sistema, então a ferramenta diz o que viu e o que pr
 
 ## Quando ela não tem certeza
 
-O CNPJ só de números serve de comparação. Se ele também falhar, o resultado é **NÃO DÁ PARA SABER**, e não uma acusação. Se só o de letras falhar, a ferramenta tenta mais um CNPJ de números, para não confundir o problema com um e-mail repetido ou um limite de pedidos.
+O CNPJ só de números serve de comparação. Se ele também falhar, o resultado é **NÃO DÁ PARA SABER**, e não uma acusação. O mesmo vale quando o sistema quebra com o dígito errado em `--digitos`, em vez de recusar. Se só o de letras falhar, a ferramenta tenta mais um CNPJ de números, para não confundir o problema com um e-mail repetido ou um limite de pedidos.
 
 ## Opções
 

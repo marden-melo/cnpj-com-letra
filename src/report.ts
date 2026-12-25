@@ -59,6 +59,10 @@ const TEXT: Record<Code, [happened: string, next?: string]> = {
     'A conferência do dígito parece desligada para o formato novo.\n' +
       'Cada caractere vale o código ASCII menos 48, com o módulo 11 de sempre.',
   ],
+  digits_unknown: [
+    'O CNPJ com letras passou, mas com o dígito errado o sistema não respondeu direito.',
+    'Assim não dá para saber se ele confere o dígito. O certo é recusar,\ncomo com qualquer campo errado, e não quebrar.',
+  ],
   unreachable: [
     'O sistema não respondeu.',
     'Confira se ele está ligado e se o endereço está certo.',
@@ -150,8 +154,10 @@ export function table({ request }: { request: Request }, result: Result): string
   else if (numbers.read) pair('Depois de salvo', ({ read }) => status(read, ok(read)))
   const { wrongDigits } = result
   if (wrongDigits) {
-    const word = (yes: boolean, bad: boolean) =>
-      cell(yes ? 'aceito' : 'recusado', yes ? (bad ? 'red' : 'yellow') : 'green')
+    const word = (yes: boolean | null, bad: boolean) =>
+      yes === null
+        ? cell('sem resposta certa', 'yellow')
+        : cell(yes ? 'aceito' : 'recusado', yes ? (bad ? 'red' : 'yellow') : 'green')
     const bad = code === 'digits_unchecked'
     lines.push(
       row('Dígito errado', word(wrongDigits.numbers, false), word(wrongDigits.letters, bad)),
