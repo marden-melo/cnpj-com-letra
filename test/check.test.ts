@@ -3,6 +3,7 @@ import { test, type TestContext } from 'node:test'
 import { check } from '../src/check.ts'
 import { bare, hasLetter, isValid } from '../src/cnpj.ts'
 import { SYSTEMS, startDemo } from '../src/demo.ts'
+import { report } from '../src/report.ts'
 import { target, UsageError } from '../src/request.ts'
 import { options, system, type Answer, type Call } from './system.ts'
 
@@ -87,6 +88,21 @@ test('a value cut or turned into null is a change', async (t) => {
 test('a refusal inside a 200 is still a refusal', async (t) => {
   const { url } = await system(t, ({ body }) => [200, { success: !hasLetter(body['cnpj']!) }])
   assert.equal((await check(options(url))).code, 'refused')
+})
+
+test('a 200 that says no in other words is not called accepted', async (t) => {
+  const reply = (no: object) =>
+    system(t, ({ body }) => [200, hasLetter(body['cnpj']!) ? no : { status: 'ok' }])
+  const clear = await reply({ status: 'erro', mensagem: 'CNPJ inválido' })
+  assert.equal((await check(options(clear.url))).code, 'refused')
+
+  const vague = options((await reply({ mensagem: 'CNPJ inválido' })).url)
+  const result = await check(vague)
+  assert.equal(result.code, 'accepted_unseen')
+  const text = report(vague, result)
+  assert.match(text, /"CNPJ inválido"/)
+  assert.match(text, /aceito \(200\) +respondeu \(200\)/)
+  assert.doesNotMatch(text, /letras foi aceito/)
 })
 
 test('a dropped connection only with letters is a crash', async (t) => {
