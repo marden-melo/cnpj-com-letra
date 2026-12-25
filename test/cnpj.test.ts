@@ -25,9 +25,20 @@ test('creates valid CNPJs of both kinds', () => {
     const letters = withLetters()
     assert.match(digits, /^[1-9]\d{13}$/)
     assert.ok(isValid(digits) && isValid(letters), `${digits} ${letters}`)
-    assert.ok(hasLetter(letters.slice(0, 8)) && hasLetter(letters.slice(8, 12)), letters)
+    assert.ok(hasLetter(letters[0]!) && hasLetter(letters.slice(8, 12)), letters)
     assert.equal(isValid(broken(digits)) || isValid(broken(letters)), false)
     assert.equal(broken(letters).length, 14)
+  }
+})
+
+test('puts letters in each of the 12 places, and digits in all but the first', () => {
+  const many = Array.from({ length: 2000 }, withLetters)
+  for (let place = 0; place < 12; place++) {
+    assert.ok(
+      many.some((cnpj) => hasLetter(cnpj[place]!)),
+      `no letter in place ${place}`,
+    )
+    if (place) assert.ok(many.some((cnpj) => !hasLetter(cnpj[place]!)))
   }
 })
 
