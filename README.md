@@ -33,7 +33,7 @@ npx cnpj-com-letra http://localhost:3000/clientes \
 
 Use `--ler` sempre que puder. Muitos sistemas devolvem o CNPJ certo na resposta e guardam outro no banco. Com `--ler`, a ferramenta busca o cadastro de novo e confere.
 
-Serve para qualquer linguagem, porque só conversa com o sistema por HTTP. Funciona com JSON, com formulário (`-d 'cnpj={{cnpj}}'`) e com o CNPJ no endereço (`'http://localhost:3000/busca/{{cnpj}}'`).
+Serve para qualquer linguagem, porque só conversa com o sistema por HTTP. Funciona com JSON, com formulário (`-d 'cnpj={{cnpj}}'`) e com o CNPJ no endereço (`'http://localhost:3000/busca/{{cnpj}}'`). A resposta pode ser JSON, HTML, XML ou texto. Em HTML e texto não há como achar o id do cadastro, então use `{{cnpj}}` em `--ler`.
 
 > **O teste cria cadastros de mentira.** Por isso só funciona no seu computador. Para usar em um ambiente de teste, libere o endereço com `--permitir homologacao.suaempresa.com.br`. Não use em produção.
 
