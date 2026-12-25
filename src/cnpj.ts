@@ -39,16 +39,17 @@ const complete = (base: string) => base + checkDigits(base)
 /** The first digit is never zero, so a system that keeps CNPJ as a number still returns it whole. */
 export const withDigits = () => complete(pick(DIGITS.slice(1)) + many(DIGITS, 7) + '0001')
 
-/** Letters in the root and in the branch, because Receita Federal uses both places. */
-export const withLetters = () =>
-  complete(
-    pick(DIGITS.slice(1)) +
-      pick(DIGITS) +
-      many(LETTERS, 3) +
-      many(DIGITS + LETTERS, 3) +
-      many(DIGITS, 2) +
-      many(LETTERS, 2),
-  )
+/**
+ * Receita Federal uses letters in any of the 12 places. The first one always has a letter, and the
+ * branch has one too, because systems often expect only digits there. Some digits stay, so that a
+ * CNPJ that lost its letters can be recognized.
+ */
+export function withLetters(): string {
+  for (;;) {
+    const base = pick(LETTERS) + many(DIGITS + LETTERS, 11)
+    if (hasLetter(base.slice(8)) && base.replace(/\D/g, '').length >= 3) return complete(base)
+  }
+}
 
 /** The same CNPJ with a wrong last digit. */
 export const broken = (cnpj: string) => cnpj.slice(0, 13) + ((Number(cnpj[13]) + 1) % 10)
