@@ -41,6 +41,11 @@ const TEXT: Record<Code, [happened: string, next?: string]> = {
     "Procure uma limpeza que apaga tudo que não é número,\ncomo replace(/\\D/g, '').\n" +
       "Troque por replace(/[^0-9A-Za-z]/g, '').toUpperCase().",
   ],
+  lower_case: [
+    'O CNPJ com letras foi aceito, mas voltou com letras minúsculas.',
+    'O formato oficial só tem maiúsculas. Quem comparar o texto ou\ncalcular o dígito pode não reconhecer esse CNPJ.\n' +
+      'Procure um toLowerCase() e troque por toUpperCase().',
+  ],
   changed: [
     'O CNPJ com letras foi aceito, mas voltou diferente.',
     'Procure uma conversão para número, um limite de tamanho\nou uma máscara nesse campo.',

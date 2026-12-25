@@ -42,6 +42,7 @@ Serve para qualquer linguagem, porque só conversa com o sistema por HTTP. Funci
 | O que acontece                                        | Causa comum                                  |
 | ----------------------------------------------------- | -------------------------------------------- |
 | As letras somem, sem nenhum erro                      | `replace(/\D/g, '')`                         |
+| As letras voltam minúsculas                           | `toLowerCase()`                              |
 | O cadastro é recusado                                 | `\d{14}`, ou dígito calculado com `parseInt` |
 | O sistema quebra                                      | Coluna `BIGINT` ou conversão para número     |
 | O CNPJ volta cortado, vazio ou não aparece            | Campo curto, máscara ou filtro               |

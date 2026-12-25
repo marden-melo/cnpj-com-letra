@@ -11,6 +11,7 @@ export type Code =
   | 'crashed'
   | 'not_found'
   | 'lost_letters'
+  | 'lower_case'
   | 'changed'
   | 'missing'
   | 'digits_unchecked'
@@ -76,7 +77,8 @@ export async function check(options: Options): Promise<Result> {
 
   const letters = await walk(options, withLetters())
   const found = judge(numbers, letters)
-  if (found.verdict === 'fail' && found.code !== 'lost_letters') {
+  const proven = found.code === 'lost_letters' || found.code === 'lower_case'
+  if (found.verdict === 'fail' && !proven) {
     // A repeated e-mail or a request limit looks just like a refusal. If a new CNPJ made only of
     // numbers fails too, the letters are not to blame.
     const third = await walk(options, withDigits())
@@ -151,5 +153,6 @@ function judge(numbers: Walk, letters: Walk): Judged {
 function verdictOf(trace: Trace, good: Code): { verdict: Verdict; code: Code } {
   if (trace.state === 'kept') return { verdict: 'pass', code: good }
   if (trace.state === 'lost') return { verdict: 'fail', code: 'lost_letters' }
+  if (trace.state === 'lowered') return { verdict: 'fail', code: 'lower_case' }
   return { verdict: 'fail', code: trace.state === 'missing' ? 'missing' : 'changed' }
 }
