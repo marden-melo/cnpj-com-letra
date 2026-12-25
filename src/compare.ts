@@ -70,13 +70,28 @@ export function compare(control: unknown, digits: string, reply: unknown, letter
   return { state: 'changed', path, got: String(only.value) }
 }
 
-/** Some systems answer 200 and tell the truth in a field such as "success". */
+const BAD = /^(erro|error|falha|fail|failed|failure|inv[aá]lido|invalid|recusado|rejected)$/i
+const isBad = ({ value }: Field) => typeof value === 'string' && BAD.test(value.trim())
+const isError = ({ path, value }: Field) => /^(erros?|errors?)\b/i.test(path) && !!value
+
+/**
+ * Some systems answer 200 and tell the truth in a field such as "success", "status" or "error".
+ * It only counts when the same field was fine for the control.
+ */
 export function flipped(control: unknown, reply: unknown): string | undefined {
-  const refused = fields(reply).filter(({ value }) => value === false)
-  return fields(control).find(
-    ({ path, value }) =>
-      value === true && /^\w+$/.test(path) && refused.some((field) => field.path === path),
-  )?.path
+  const before = fields(control)
+  const after = fields(reply)
+  const turned = before.find(
+    (field) =>
+      /^\w+$/.test(field.path) &&
+      after.some(
+        (now) =>
+          now.path === field.path &&
+          ((field.value === true && now.value === false) ||
+            (typeof field.value === 'string' && !isBad(field) && isBad(now))),
+      ),
+  )
+  return (turned ?? (before.some(isError) ? undefined : after.find(isError)))?.path
 }
 
 /** The id of a new record, to read it again. */

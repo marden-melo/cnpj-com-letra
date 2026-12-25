@@ -51,7 +51,7 @@ const TEXT: Record<Code, [happened: string, next?: string]> = {
     'Procure uma conversão para número, um limite de tamanho\nou uma máscara nesse campo.',
   ],
   missing: [
-    'O CNPJ com letras foi aceito, mas não aparece onde o outro aparece.',
+    'O pedido com letras não deu erro, mas o CNPJ não aparece onde o outro aparece.',
     'Procure um filtro ou uma conversão que descarta o valor com letras.',
   ],
   digits_unchecked: [
@@ -76,7 +76,7 @@ const TEXT: Record<Code, [happened: string, next?: string]> = {
     'Outro campo pode estar repetido. Use {{unico}} nele, como em\n"email": "{{unico}}@teste.com".',
   ],
   accepted_unseen: [
-    'O CNPJ com letras foi aceito, mas a resposta não mostra o CNPJ.',
+    'O pedido com letras não deu erro, mas a resposta não mostra o CNPJ.',
     'Use --ler para conferir o cadastro depois de salvo.',
   ],
   no_id: [
@@ -123,6 +123,10 @@ const shown = (cnpj: string, dotted: boolean) => (dotted ? pretty(cnpj) : cnpj)
 /** The letters stand out, because they are what the test is about. */
 const sentCell = (text: string) => cell(text).replace(/[A-Z]+/g, (part) => paint('cyan', part))
 
+/** What the system said only about the CNPJ with letters. It may be a refusal, so it is shown. */
+const news = ({ numbers, letters }: Result) =>
+  letters && letters.sent.message !== numbers.sent.message ? letters.sent.message : ''
+
 /** The two CNPJs side by side, one line for each step. */
 export function table({ request }: { request: Request }, result: Result): string {
   const { numbers, letters, answer, stored, code } = result
@@ -131,9 +135,12 @@ export function table({ request }: { request: Request }, result: Result): string
     lines.push(row(name, pick(numbers), letters ? pick(letters) : cell('não enviado', 'dim')))
 
   pair('Enviado', ({ cnpj }) => sentCell(shown(cnpj, request.dotted)))
-  pair('Resposta', (walk) =>
-    status(walk.sent, ok(walk.sent) && !(walk === letters && code === 'refused')),
-  )
+  pair('Resposta', (walk) => {
+    if (walk === letters && (code === 'accepted_unseen' || code === 'missing') && news(result)) {
+      return cell(`respondeu (${walk.sent.status})`, 'yellow')
+    }
+    return status(walk.sent, ok(walk.sent) && !(walk === letters && code === 'refused'))
+  })
   const original = (trace: Trace) =>
     trace.state === 'unseen' ? cell('não mostra', 'dim') : cell('voltou inteiro', 'green')
   // With the later reading at hand, an answer that shows nothing only takes space.
@@ -170,7 +177,8 @@ export function describe(result: Result) {
   const speaker = [letters?.sent, letters?.read, numbers.sent, numbers.read].find(
     (reply) => reply && (!ok(reply) || (result.code === 'refused' && reply === letters?.sent)),
   )
-  const said = speaker?.message || speaker?.problem
+  const unseen = result.code === 'accepted_unseen' || result.code === 'missing'
+  const said = speaker?.message || speaker?.problem || (unseen && news(result)) || undefined
   return { happened, next, where: where(result), said }
 }
 
