@@ -209,6 +209,22 @@ test('checks wrong digits only when asked', async (t) => {
   assert.equal((await run(() => true)).code, 'echoed')
 })
 
+test('a system that breaks with a wrong digit did not refuse it', async (t) => {
+  for (const status of [0, 429, 500]) {
+    const { url } = await system(t, ({ body }) => [isValid(body['cnpj']!) ? 201 : status, body])
+    const result = await check(options(url, { digits: true }))
+    assert.deepEqual([result.verdict, result.code], ['unsure', 'digits_unknown'])
+    assert.deepEqual(result.wrongDigits, { numbers: null, letters: null })
+    assert.match(report(options(url), result), /Dígito errado +sem resposta certa/)
+  }
+  // The letters are what matters, and there it refused.
+  const { url } = await system(t, ({ body }) => {
+    const cnpj = body['cnpj']!
+    return [isValid(cnpj) ? 201 : hasLetter(cnpj) ? 422 : 500, body]
+  })
+  assert.equal((await check(options(url, { digits: true }))).code, 'echoed')
+})
+
 test('works with forms, addresses and punctuation', async (t) => {
   const { url, calls } = await system(t, ({ text, path }) => {
     const cnpj = new URLSearchParams(text).get('cnpj') ?? path.replace('/busca/', '')

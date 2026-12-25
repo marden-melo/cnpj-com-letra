@@ -16,6 +16,7 @@ export type Code =
   | 'changed'
   | 'missing'
   | 'digits_unchecked'
+  | 'digits_unknown'
   | 'unreachable'
   | 'control_refused'
   | 'redirected'
@@ -40,8 +41,8 @@ export interface Result {
   /** Where the letters got to, in the answer and in the later reading. */
   answer?: Trace
   stored?: Trace
-  /** Whether a CNPJ with a wrong check digit was accepted. */
-  wrongDigits?: { numbers: boolean; letters: boolean }
+  /** Whether a CNPJ with a wrong check digit was accepted. Null when the system broke instead. */
+  wrongDigits?: { numbers: boolean | null; letters: boolean | null }
 }
 
 export interface Options {
@@ -93,23 +94,26 @@ export async function check(options: Options): Promise<Result> {
     numbers: works(numbers, await send(request, broken(withDigits()))),
     letters: works(numbers, await send(request, broken(withLetters()))),
   }
-  if (wrongDigits.letters && !wrongDigits.numbers) {
-    return {
-      ...end('fail', 'digits_unchecked'),
-      letters,
-      answer: found.answer,
-      stored: found.stored,
-      wrongDigits,
-    }
+  const { verdict, code, ...seen } = found
+  if (wrongDigits.letters && wrongDigits.numbers === false) {
+    return end('fail', 'digits_unchecked', { ...seen, wrongDigits })
   }
-  return end(found.verdict, found.code, { ...found, wrongDigits })
+  const unknown =
+    wrongDigits.letters === null || (wrongDigits.letters && wrongDigits.numbers === null)
+  if (unknown && verdict === 'pass')
+    return end('unsure', 'digits_unknown', { ...seen, wrongDigits })
+  return end(verdict, code, { ...seen, wrongDigits })
 }
 
 const broke = ({ sent, read }: Walk) =>
   [sent, read].some((reply) => reply && !reply.down && (!reply.status || reply.status >= 500))
 
-const works = (control: Walk, reply: Reply) =>
-  accepted(reply) && !flipped(control.sent.json, reply.json)
+/** An error of the system, no answer or a request limit is not a refusal, so it is null. */
+function works(control: Walk, reply: Reply): boolean | null {
+  const { status } = reply
+  if (!status || status >= 500 || status === 408 || status === 429) return null
+  return accepted(reply) && !flipped(control.sent.json, reply.json)
+}
 
 async function walk({ request, read, idField }: Options, cnpj: string): Promise<Walk> {
   const sent = await send(request, cnpj)
