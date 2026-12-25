@@ -87,6 +87,15 @@ test('a dropped connection only with letters is a crash', async (t) => {
   assert.equal((await check(options(url))).code, 'crashed')
 })
 
+test('a system that the letters took down is a crash, and not an unstable one', async (t) => {
+  const dying = await system(t, ({ body }) => [hasLetter(body['cnpj']!) ? 'die' : 201])
+  const result = await check(options(dying.url))
+  assert.deepEqual([result.verdict, result.code], ['fail', 'crashed'])
+  // Turned off after the first answer, before the letters arrived: they are not to blame.
+  const off = await system(t, () => ['last', {}])
+  assert.equal((await check(options(off.url))).code, 'unstable')
+})
+
 test('a record that cannot be read back is reported', async (t) => {
   const { url } = await system(t, ({ method, path, body }) =>
     method === 'POST'

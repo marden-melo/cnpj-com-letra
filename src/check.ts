@@ -79,8 +79,10 @@ export async function check(options: Options): Promise<Result> {
   if (found.verdict === 'fail' && found.code !== 'lost_letters') {
     // A repeated e-mail or a request limit looks just like a refusal. If a new CNPJ made only of
     // numbers fails too, the letters are not to blame.
-    const again = judge(numbers, await walk(options, withDigits()))
-    if (again.verdict === 'fail') return end('unsure', 'unstable', { letters })
+    const third = await walk(options, withDigits())
+    // It was up for the letters, broke, and now nothing is listening: they took it down.
+    if (third.sent.down && broke(letters)) return end('fail', 'crashed', found)
+    if (judge(numbers, third).verdict === 'fail') return end('unsure', 'unstable', { letters })
   }
   if (found.verdict === 'fail' || !options.digits) return end(found.verdict, found.code, found)
 
@@ -99,6 +101,9 @@ export async function check(options: Options): Promise<Result> {
   }
   return end(found.verdict, found.code, { ...found, wrongDigits })
 }
+
+const broke = ({ sent, read }: Walk) =>
+  [sent, read].some((reply) => reply && !reply.down && (!reply.status || reply.status >= 500))
 
 const works = (control: Walk, reply: Reply) =>
   accepted(reply) && !flipped(control.sent.json, reply.json)
