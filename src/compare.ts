@@ -55,8 +55,10 @@ export function compare(control: unknown, digits: string, reply: unknown, letter
   }
   const path = places[bad]!
   const list = inPlace[bad]!
-  const cut = [letters.replace(/\D/g, ''), /^\d+/.exec(letters)?.[0] ?? '']
-  const lost = list.find(({ value }) => cut.includes(bare(String(value))))
+  const left = letters.replace(/\D/g, '')
+  // As a number, it also loses the zeros at the start.
+  const cut = [left, left.replace(/^0+/, ''), /^\d+/.exec(letters)?.[0]]
+  const lost = list.find(({ value }) => value !== '' && cut.includes(bare(String(value))))
   if (lost) return { state: 'lost', path, got: String(lost.value) }
   // In a list, the other values belong to other records and say nothing about this one.
   const [only] = list

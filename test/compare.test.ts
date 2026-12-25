@@ -20,6 +20,13 @@ test('tells lost letters from other changes', () => {
   assert.equal(state({ cnpj: D }, {}), 'missing')
 })
 
+test('knows the digits that are left when the first one is a zero', () => {
+  const letters = 'A0B1C2D3E4F577'
+  const lost = compare({ cnpj: D }, D, { cnpj: 1234577 }, letters)
+  assert.equal(lost.state, 'lost')
+  assert.equal(compare({ cnpj: D }, D, { cnpj: '' }, letters).state, 'changed')
+})
+
 test('says nothing when the numeric CNPJ is not shown either', () => {
   assert.equal(state({ id: 1 }, { id: 2, cnpj: '123450135' }), 'unseen')
   assert.equal(state({ cnpj: '11.***.***/0001-81' }, { cnpj: '12.***.***/01DE-35' }), 'unseen')

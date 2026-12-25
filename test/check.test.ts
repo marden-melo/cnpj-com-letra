@@ -39,6 +39,14 @@ test('sends a valid CNPJ of each kind, and nothing more when all is well', async
   assert.ok(isValid(second!) && hasLetter(second!))
 })
 
+test('finds a system that only expects digits at the start', async (t) => {
+  const { url } = await system(t, ({ body }) => [
+    /^\d{2}[0-9A-Z]{10}\d{2}$/.test(body['cnpj']!) ? 201 : 422,
+    body,
+  ])
+  assert.equal((await check(options(url))).code, 'refused')
+})
+
 test('lost letters are proof enough, so no third record is created', async (t) => {
   const { url, calls } = await system(t, ({ body }) => [
     201,
