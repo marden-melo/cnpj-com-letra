@@ -1,6 +1,6 @@
 {
   "name": "cnpj-com-letra",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Descubra se o seu sistema aceita o CNPJ com letras, testando o sistema funcionando.",
   "keywords": [
     "cnpj",
