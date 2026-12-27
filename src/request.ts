@@ -23,7 +23,7 @@ export interface Reply {
   /** Nothing is listening at the address any more. */
   down?: boolean
   json?: unknown
-  /** The answer when it is not JSON, such as a page. */
+  /** The answer when it is not a JSON object or list, such as a page or plain text. */
   page?: string
   /** What the system said, short and safe to print. */
   message: string
@@ -107,7 +107,8 @@ export async function send(request: Request, cnpj: string, id = ''): Promise<Rep
     })
     const text = await read(response)
     const json = parse(text)
-    const page = json === undefined ? { page: text } : {}
+    // A text answer with only the CNPJ is a JSON number, until the CNPJ has letters.
+    const page = typeof json === 'object' && json !== null ? {} : { page: text }
     return {
       status: response.status,
       json,

@@ -58,6 +58,21 @@ test('reads a system made of pages', async (t) => {
   }
 })
 
+test('reads an answer that is only the CNPJ', async (t) => {
+  for (const [answer, code] of [
+    [(cnpj: string) => cnpj, 'echoed'],
+    [(cnpj: string) => JSON.stringify(cnpj), 'echoed'],
+    [(cnpj: string) => cnpj.replace(/\D/g, ''), 'lost_letters'],
+  ] as const) {
+    const { url } = await system(t, ({ body }) => [
+      200,
+      answer(body['cnpj']!),
+      { 'content-type': 'text/plain' },
+    ])
+    assert.equal((await check(options(url))).code, code)
+  }
+})
+
 test('a page that changes at each request is not blamed on the letters', async (t) => {
   const { url } = await system(t, ({ body }, count) => [
     201,

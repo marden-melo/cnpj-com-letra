@@ -75,6 +75,13 @@ const isBad = ({ value }: Field) => typeof value === 'string' && BAD.test(value.
 const isError = ({ path, value }: Field) => /^(erros?|errors?)\b/i.test(path) && !!value
 
 /**
+ * Only names that speak of the request itself. A field such as "matriz" turns false with reason,
+ * because the CNPJ with letters is never of the head office.
+ */
+const GOOD =
+  /^(is_?)?(ok|success|successful|succeeded|sucesso|valid|valido|accepted|aceito|approved|aprovado|saved|salvo|created|criado|cadastrado|registered|result|resultado|status)$/i
+
+/**
  * Some systems answer 200 and tell the truth in a field such as "success", "status" or "error".
  * It only counts when the same field was fine for the control.
  */
@@ -87,7 +94,7 @@ export function flipped(control: unknown, reply: unknown): string | undefined {
       after.some(
         (now) =>
           now.path === field.path &&
-          ((field.value === true && now.value === false) ||
+          ((GOOD.test(field.path) && field.value === true && now.value === false) ||
             (typeof field.value === 'string' && !isBad(field) && isBad(now))),
       ),
   )

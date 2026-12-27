@@ -56,7 +56,10 @@ test('a message that quotes the CNPJ is not the field', () => {
 test('sees a success field that turned false', () => {
   assert.equal(flipped({ success: true }, { success: false }), 'success')
   assert.equal(flipped({ success: true }, { success: true, active: false }), undefined)
+  assert.equal(flipped({ isValid: true }, { isValid: false }), 'isValid')
   assert.equal(flipped({ ok: false }, { ok: false }), undefined)
+  // The CNPJ made only of numbers is of a head office, and the one with letters never is.
+  assert.equal(flipped({ matriz: true }, { matriz: false }), undefined)
   assert.equal(flipped({ status: 'ok' }, { status: 'erro' }), 'status')
   assert.equal(flipped({ status: 'ok' }, { status: 'pendente' }), undefined)
   assert.equal(flipped({ status: 'erro' }, { status: 'erro' }), undefined)
